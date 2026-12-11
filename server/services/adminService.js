@@ -9,7 +9,7 @@ export async function getDashboard() {
   const [
     totalProducts, activeProducts, totalCustomers, totalOrders, pendingOrders, completedOrders,
     paidRevenue, lowStock, outOfStock, pendingCodOrders, paidCodOrders,
-    recentOrders, recentMovements,
+    pickupToPrepare, readyForPickup, recentOrders, recentMovements,
   ] = await Promise.all([
     Product.countDocuments(),
     Product.countDocuments({ isActive: true }),
@@ -29,13 +29,15 @@ export async function getDashboard() {
     Inventory.countDocuments({ $expr: { $lte: [{ $subtract: ['$totalStock', '$reservedStock'] }, 0] } }),
     Order.countDocuments({ paymentMethod: 'COD', paymentStatus: 'pending' }),
     Order.countDocuments({ paymentMethod: 'COD', paymentStatus: 'paid' }),
+    Order.countDocuments({ deliveryMethod: 'pickup', fulfilmentStatus: { $in: ['placed', 'confirmed', 'processing'] } }),
+    Order.countDocuments({ deliveryMethod: 'pickup', fulfilmentStatus: 'ready' }),
     Order.find().populate('user', 'name email').sort({ createdAt: -1 }).limit(8),
     InventoryMovement.find().populate('product', 'name SKU').populate('admin', 'name').sort({ createdAt: -1 }).limit(8),
   ]);
   return {
     totalProducts, activeProducts, totalCustomers, totalOrders, pendingOrders, completedOrders,
     paidRevenuePaise: paidRevenue[0]?.total ?? 0, lowStock, outOfStock,
-    pendingCodOrders, paidCodOrders, recentOrders, recentMovements,
+    pendingCodOrders, paidCodOrders, pickupToPrepare, readyForPickup, recentOrders, recentMovements,
   };
 }
 

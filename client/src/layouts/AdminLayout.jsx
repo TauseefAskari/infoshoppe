@@ -1,5 +1,5 @@
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, Package, Tags, Boxes, ShoppingCart, Users, Store, BarChart3, BadgePercent } from 'lucide-react';
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { LayoutDashboard, Package, Tags, Boxes, ShoppingCart, Users, Store, BarChart3, BadgePercent, ExternalLink, LogOut } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 
 const links = [
@@ -21,7 +21,7 @@ export default function AdminLayout() {
 
   return (
     <div className="min-h-screen bg-surface lg:grid lg:grid-cols-[240px_1fr]">
-      <aside className="border-b border-ink/10 bg-white px-4 py-5 lg:min-h-screen lg:border-b-0 lg:border-r">
+      <aside className="border-b border-ink/10 bg-white px-4 py-5 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto lg:border-b-0 lg:border-r">
         <div className="text-lg font-bold text-brand">INFO SHOPPEE</div>
         <div className="mt-1 text-xs font-semibold tracking-wider text-ink/55">ADMIN</div>
         <nav className="mt-6 flex gap-1 overflow-x-auto lg:block" aria-label="Admin navigation">
@@ -34,8 +34,13 @@ export default function AdminLayout() {
             </NavLink>
           ))}
         </nav>
-        <button type="button" onClick={signOut} className="mt-5 w-full rounded-md border border-ink/15 px-3 py-2 text-sm hover:bg-surface">Sign out</button>
-        <div className="mt-4 hidden text-xs text-ink/55 lg:block">{user?.name}</div>
+        <Link to="/" target="_blank" rel="noopener noreferrer" className="mt-5 flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-ink/75 hover:bg-surface">
+          <ExternalLink size={16} aria-hidden="true" /> View storefront
+        </Link>
+        <button type="button" onClick={signOut} className="mt-1 flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-ink/75 hover:bg-surface">
+          <LogOut size={16} aria-hidden="true" /> Sign out
+        </button>
+        <div className="mt-4 hidden border-t border-ink/10 px-3 pt-4 text-xs text-ink/55 lg:block">Signed in as<br /><span className="font-semibold text-ink">{user?.name}</span></div>
       </aside>
       <main className="min-w-0 p-4 sm:p-6 lg:p-8"><Outlet /></main>
     </div>

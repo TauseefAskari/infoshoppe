@@ -8,6 +8,7 @@ import { useAuth } from '../hooks/useAuth';
 import { cancelMyOrder, getMyOrder, getRazorpayPayment } from '../services/orderService';
 import { loadRazorpayScript, openRazorpayCheckout } from '../services/razorpayCheckout';
 import { formatINR } from '../utils/money';
+import { fulfilmentLabel } from '../utils/orderStatus';
 
 function displayStatus(status) {
   return String(status ?? 'unknown').replaceAll('_', ' ').replaceAll('-', ' ');
@@ -149,7 +150,7 @@ export default function OrderDetails() {
               </p>
             </div>
             <div className="flex flex-wrap gap-2 text-xs font-semibold capitalize">
-              <span className="rounded-full bg-surface px-3 py-1.5 text-ink">{displayStatus(order.fulfilmentStatus)}</span>
+              <span className="rounded-full bg-surface px-3 py-1.5 text-ink">{fulfilmentLabel(order.fulfilmentStatus, order.deliveryMethod)}</span>
               <span className="rounded-full bg-surface px-3 py-1.5 text-ink/70">Payment: {displayStatus(order.paymentStatus)}</span>
             </div>
           </header>
@@ -189,7 +190,7 @@ export default function OrderDetails() {
                       <li key={`${entry.status}-${entry.changedAt}-${index}`} className="flex gap-3 py-3">
                         <PackageCheck className="mt-0.5 shrink-0 text-brand" size={17} aria-hidden="true" />
                         <div>
-                          <p className="text-sm font-semibold capitalize text-ink">{displayStatus(entry.status)}</p>
+                          <p className="text-sm font-semibold text-ink">{fulfilmentLabel(entry.status, order.deliveryMethod)}</p>
                           <p className="mt-1 text-xs text-ink/60">{formatDate(entry.changedAt)}</p>
                           {entry.note && <p className="mt-1 text-sm text-ink/70">{entry.note}</p>}
                         </div>

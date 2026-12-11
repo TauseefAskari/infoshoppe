@@ -4,6 +4,7 @@ import { useAsync } from '../../hooks/useAsync';
 import { useAuth } from '../../hooks/useAuth';
 import { apiGet } from '../../services/api';
 import { formatINR } from '../../utils/money';
+import { fulfilmentLabel } from '../../utils/orderStatus';
 import { AdminError, AdminLoading, AdminPage, AdminPanel } from '../../components/admin/AdminUI';
 
 export default function AdminDashboard() {
@@ -27,6 +28,8 @@ export default function AdminDashboard() {
     ['Active products', data.activeProducts],
     ['Customers', data.totalCustomers],
     ['Orders', data.totalOrders],
+    ['Pickup orders to prepare', data.pickupToPrepare ?? 0],
+    ['Ready for pickup', data.readyForPickup ?? 0],
     ['Pending fulfilment', data.pendingOrders],
     ['Delivered', data.completedOrders],
     ['Paid revenue', formatINR(data.paidRevenuePaise)],
@@ -54,7 +57,7 @@ export default function AdminDashboard() {
                   <tr key={order._id}>
                     <td className="py-3 pr-4"><Link to="/admin/orders" className="font-semibold text-brand hover:underline">{order.orderNumber}</Link></td>
                     <td className="pr-4">{order.user?.name ?? 'Customer'}</td>
-                    <td className="pr-4 capitalize">{order.fulfilmentStatus}</td>
+                    <td className="pr-4">{fulfilmentLabel(order.fulfilmentStatus, order.deliveryMethod)}</td>
                     <td className="pr-4 capitalize">{order.paymentStatus}</td>
                     <td className="price py-3 tabular-nums">{formatINR(order.totalPaise)}</td>
                   </tr>

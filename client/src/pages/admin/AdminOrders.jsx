@@ -2,12 +2,18 @@ import { useCallback, useState } from 'react';
 import { useAsync } from '../../hooks/useAsync';
 import { useAuth } from '../../hooks/useAuth';
 import { useConfirmDialog } from '../../hooks/useConfirmDialog';
-import { getAdminOrder, listAdminOrders, updateAdminOrder } from '../../services/adminService';
+import { getAdminOrder, listAdminOrders, listAdminStores, updateAdminOrder } from '../../services/adminService';
+import { fulfilmentLabel, nextFulfilmentStep, selectableStatuses } from '../../utils/orderStatus';
 import { formatINR } from '../../utils/money';
 import SmartImage from '../../components/common/SmartImage';
 import { AdminButton, AdminError, AdminLoading, AdminPage, AdminPanel, adminFieldClass } from '../../components/admin/AdminUI';
 
 const statuses = ['placed', 'confirmed', 'processing', 'ready', 'shipped', 'delivered', 'cancelled'];
+const views = [
+  ['all', 'All orders'],
+  ['pickup', 'Store pickup'],
+  ['delivery', 'Home delivery'],
+];
 
 function formatDate(value) {
   const date = new Date(value);
@@ -20,16 +26,25 @@ export default function AdminOrders() {
   const [search, setSearch] = useState('');
   const [submittedSearch, setSubmittedSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
+  const [view, setView] = useState('all');
+  const [storeFilter, setStoreFilter] = useState('');
   const [selectedId, setSelectedId] = useState('');
   const [statusSelections, setStatusSelections] = useState({});
   const [actionError, setActionError] = useState('');
   const [notice, setNotice] = useState('');
   const [savingId, setSavingId] = useState('');
   const loadOrders = useCallback(
-    () => listAdminOrders({ search: submittedSearch, status: statusFilter }, token),
-    [submittedSearch, statusFilter, token],
+    () => listAdminOrders({
+      search: submittedSearch,
+      status: statusFilter,
+      deliveryMethod: view === 'all' ? '' : view,
+      pickupStore: view === 'pickup' ? storeFilter : '',
+    }, token),
+    [submittedSearch, statusFilter, view, storeFilter, token],
   );
   const ordersState = useAsync(loadOrders);
+  const loadStores = useCallback(() => listAdminStores(token), [token]);
+  const storesState = useAsync(loadStores);
   const loadDetails = useCallback(
     () => selectedId ? getAdminOrder(selectedId, token) : Promise.resolve(null),
     [selectedId, token],
@@ -69,6 +84,28 @@ export default function AdminOrders() {
       {notice && <p role="status" className="rounded-lg border border-emerald-800/20 bg-emerald-50 px-4 py-3 text-sm text-emerald-950">{notice}</p>}
       {actionError && <AdminError error={actionError} />}
       <AdminPanel title="Order queue">
+        <div className="mb-4 flex flex-wrap items-center gap-2" role="group" aria-label="Order type">
+          {views.map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              onClick={() => { setView(value); if (value !== 'pickup') setStoreFilter(''); }}
+              aria-pressed={view === value}
+              className={`min-h-10 rounded-lg border px-4 text-sm font-semibold transition-colors ${view === value ? 'border-brand bg-brand text-white' : 'border-ink/15 bg-white text-ink hover:border-brand hover:text-brand'}`}
+            >
+              {label}
+            </button>
+          ))}
+          {view === 'pickup' && (
+            <>
+              <label className="sr-only" htmlFor="admin-order-store">Filter by pickup store</label>
+              <select id="admin-order-store" className="min-h-10 rounded-lg border border-ink/15 bg-white px-3 text-sm" value={storeFilter} onChange={(event) => setStoreFilter(event.target.value)}>
+                <option value="">All pickup stores</option>
+                {(storesState.data ?? []).map((store) => <option key={store.id} value={store.id}>{store.name}</option>)}
+              </select>
+            </>
+          )}
+        </div>
         <form onSubmit={(event) => { event.preventDefault(); setSubmittedSearch(search.trim()); }} className="mb-4 grid gap-3 sm:grid-cols-[minmax(220px,1fr)_200px_auto]">
           <label className="sr-only" htmlFor="admin-order-search">Search order number</label>
           <input id="admin-order-search" className={`${adminFieldClass} mt-0`} placeholder="Search order number" value={search} onChange={(event) => setSearch(event.target.value)} />
@@ -87,7 +124,7 @@ export default function AdminOrders() {
         {ordersState.status === 'success' && ordersState.data.length > 0 && (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[960px] text-left text-sm">
-              <thead className="border-b border-ink/10 text-xs uppercase tracking-wide text-ink/55"><tr><th className="py-3 pr-4">Order</th><th className="pr-4">Customer</th><th className="pr-4">Total</th><th className="pr-4">Payment</th><th className="pr-4">Fulfilment</th><th className="py-3">Actions</th></tr></thead>
+              <thead className="border-b border-ink/10 text-xs uppercase tracking-wide text-ink/55"><tr><th className="py-3 pr-4">Order</th><th className="pr-4">Customer</th><th className="pr-4">Total</th><th className="pr-4">Payment</th><th className="pr-4">Type</th><th className="pr-4">Fulfilment</th><th className="py-3">Actions</th></tr></thead>
               <tbody className="divide-y divide-ink/5">
                 {ordersState.data.map((order) => (
                   <tr key={order._id}>
@@ -95,13 +132,23 @@ export default function AdminOrders() {
                     <td className="pr-4"><span className="block">{order.user?.name ?? 'Customer'}</span><span className="text-xs text-ink/55">{order.user?.email}</span></td>
                     <td className="price pr-4 tabular-nums">{formatINR(order.totalPaise)}</td>
                     <td className="pr-4"><span className="block capitalize">{String(order.paymentMethod).toLowerCase()}</span><span className="text-xs capitalize text-ink/55">{order.paymentStatus}</span></td>
-                    <td className="pr-4 capitalize">{order.fulfilmentStatus}</td>
+                    <td className="pr-4">
+                      {order.deliveryMethod === 'pickup' ? (
+                        <><span className="block font-medium">Store pickup</span><span className="text-xs text-ink/55">{order.pickupStoreSnapshot?.name ?? 'Store not recorded'}</span></>
+                      ) : <span>Home delivery</span>}
+                    </td>
+                    <td className="pr-4">{fulfilmentLabel(order.fulfilmentStatus, order.deliveryMethod)}</td>
                     <td className="py-3">
                       <div className="flex flex-wrap items-center gap-2">
                         <button type="button" onClick={() => setSelectedId(order._id)} className="font-semibold text-brand hover:underline">Details</button>
+                        {nextFulfilmentStep(order) && (
+                          <button type="button" disabled={savingId === order._id} onClick={() => changeStatus(order, nextFulfilmentStep(order).status)} className="rounded-md bg-brand px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-brand-deep disabled:opacity-50">
+                            {nextFulfilmentStep(order).label}
+                          </button>
+                        )}
                         <label className="sr-only" htmlFor={`status-${order._id}`}>New fulfilment status</label>
                         <select id={`status-${order._id}`} className="rounded-md border border-ink/15 px-2 py-1.5 text-xs" value={statusSelections[order._id] ?? order.fulfilmentStatus} onChange={(event) => setStatusSelections({ ...statusSelections, [order._id]: event.target.value })}>
-                          {statuses.map((status) => <option key={status} value={status}>{status}</option>)}
+                          {selectableStatuses(order.deliveryMethod).map((status) => <option key={status} value={status}>{fulfilmentLabel(status, order.deliveryMethod)}</option>)}
                         </select>
                         <button type="button" disabled={savingId === order._id || (statusSelections[order._id] ?? order.fulfilmentStatus) === order.fulfilmentStatus} onClick={() => changeStatus(order, statusSelections[order._id] ?? order.fulfilmentStatus)} className="font-semibold text-ink hover:text-brand disabled:opacity-50">Update</button>
                         {order.paymentMethod === 'COD' && order.fulfilmentStatus === 'delivered' && order.paymentStatus === 'pending' && (
@@ -129,7 +176,7 @@ export default function AdminOrders() {
                 <p className="mt-1 text-sm text-ink/65">{detailState.data.user?.name ?? 'Customer'} · {detailState.data.user?.email}</p>
                 {detailState.data.user?.phone && <p className="mt-1 text-sm text-ink/65">{detailState.data.user.phone}</p>}
                 <div className="mt-3 flex flex-wrap gap-2 text-xs">
-                  <span className="rounded-full bg-surface px-3 py-1.5 font-semibold capitalize text-ink">{detailState.data.fulfilmentStatus}</span>
+                  <span className="rounded-full bg-surface px-3 py-1.5 font-semibold text-ink">{fulfilmentLabel(detailState.data.fulfilmentStatus, detailState.data.deliveryMethod)}</span>
                   <span className="rounded-full bg-surface px-3 py-1.5 font-semibold capitalize text-ink/70">Payment: {detailState.data.paymentStatus}</span>
                 </div>
                 {detailState.data.deliveryMethod === 'pickup' && (
