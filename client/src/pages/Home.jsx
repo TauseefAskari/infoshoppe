@@ -4,6 +4,7 @@ import CategoryGrid from '../components/home/CategoryGrid';
 import FeaturedProducts from '../components/home/FeaturedProducts';
 import Hero from '../components/home/Hero';
 import OfferHero from '../components/home/OfferHero';
+import PickupSteps from '../components/home/PickupSteps';
 import OffersSection from '../components/home/OffersSection';
 import StoresSection from '../components/home/StoresSection';
 import TestimonialsSection from '../components/home/TestimonialsSection';
@@ -29,6 +30,7 @@ export default function Home() {
     <>
       <OfferHero status={offerSlides.status} slides={offerSlides.data ?? []} onRetry={offerSlides.reload} />
       <Hero />
+      <PickupSteps />
       <TrustStrip />
       <CategoryGrid status={categoriesState.status} categories={categories} onRetry={categoriesState.reload} />
       <FeaturedProducts status={products.status} products={products.data} categories={categories} onRetry={products.reload} />

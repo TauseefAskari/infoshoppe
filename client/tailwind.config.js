@@ -14,6 +14,7 @@ export default {
         success: '#16A34A', // Green: stock available, success
       },
       fontFamily: {
+        display: ['"Inter Variable"', 'Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
         sans: [
           '"Inter Variable"',
           'Inter',

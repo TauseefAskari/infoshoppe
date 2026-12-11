@@ -201,6 +201,19 @@ export default function OrderDetails() {
             </div>
 
             <aside className="space-y-6 rounded-2xl border border-ink/10 bg-surface p-5 sm:p-6">
+              {order.deliveryMethod === 'pickup' ? (
+                <section>
+                  <h2 className="text-base font-semibold text-ink">Pickup store</h2>
+                  <address className="mt-2 space-y-1 text-sm not-italic leading-5 text-ink/70">
+                    <p className="font-medium text-ink">{order.pickupStoreSnapshot?.name ?? 'Store pickup'}</p>
+                    {order.pickupStoreSnapshot?.line1 && <p>{order.pickupStoreSnapshot.line1}</p>}
+                    <p>{[order.pickupStoreSnapshot?.city, order.pickupStoreSnapshot?.state, order.pickupStoreSnapshot?.postalCode].filter(Boolean).join(', ')}</p>
+                    {order.pickupStoreSnapshot?.contactNumber && <p>{order.pickupStoreSnapshot.contactNumber}</p>}
+                  </address>
+                  <p className="mt-3 text-sm text-ink/70">Collector: {order.shippingAddress?.name}{order.shippingAddress?.phone ? `, ${order.shippingAddress.phone}` : ''}</p>
+                  <p className="mt-2 text-xs text-ink/60">Bring this order number when you collect.</p>
+                </section>
+              ) : (
               <section>
                 <h2 className="text-base font-semibold text-ink">Delivery address</h2>
                 <address className="mt-2 space-y-1 text-sm not-italic leading-5 text-ink/70">
@@ -211,6 +224,7 @@ export default function OrderDetails() {
                   <p>{order.shippingAddress?.phone}</p>
                 </address>
               </section>
+              )}
               <section className="border-t border-ink/10 pt-5">
                 <h2 className="text-base font-semibold text-ink">Payment summary</h2>
                 <dl className="mt-3 space-y-2 text-sm">

@@ -4,6 +4,7 @@ import Cart from '../models/Cart.js';
 import Order from '../models/Order.js';
 import Payment from '../models/Payment.js';
 import Product from '../models/Product.js';
+import Store from '../models/Store.js';
 import { HttpError } from '../utils/HttpError.js';
 import { withTransaction } from '../utils/withTransaction.js';
 import { createPaymentForOrder } from './paymentService.js';
@@ -30,6 +31,12 @@ export async function createOrder(userId, input) {
   const reserved = [];
   const generatedOrderNumber = generateOrderNumber();
   try {
+    let pickupStore = null;
+    if (input.deliveryMethod === 'pickup') {
+      pickupStore = await Store.findOne({ _id: input.pickupStoreId, isActive: true });
+      if (!pickupStore) throw new HttpError(400, 'Please choose an available pickup store.');
+    }
+
     const cart = await Cart.findOne({ user: userId }).populate('items.product');
     if (!cart?.items.length) throw new HttpError(400, 'Cart is empty.');
 
@@ -66,6 +73,20 @@ export async function createOrder(userId, input) {
       items,
       shippingAddress: input.address,
       deliveryMethod: input.deliveryMethod,
+      ...(pickupStore
+        ? {
+          pickupStore: pickupStore._id,
+          pickupStoreSnapshot: {
+            name: pickupStore.name,
+            code: pickupStore.code,
+            line1: pickupStore.address?.line1,
+            city: pickupStore.address?.city,
+            state: pickupStore.address?.state,
+            postalCode: pickupStore.address?.postalCode,
+            contactNumber: pickupStore.contactNumber,
+          },
+        }
+        : {}),
       subtotalPaise,
       discountPaise,
       offerSnapshot,
