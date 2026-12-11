@@ -4,7 +4,9 @@ import CartDrawer from '../components/cart/CartDrawer';
 import StoreChat from '../components/navigation/StoreChat';
 import Footer from '../components/navigation/Footer';
 import Header from '../components/navigation/Header';
+import StorePickerDialog from '../components/navigation/StorePickerDialog';
 import TopBar from '../components/navigation/TopBar';
+import { PickupStoreProvider } from '../context/PickupStoreContext.jsx';
 import { useAsync } from '../hooks/useAsync';
 import { getCategories } from '../services/productService';
 import { getStores } from '../services/storeService';
@@ -32,22 +34,25 @@ export default function MainLayout() {
   const stores = storesState.data ?? [];
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <a
-        href="#main"
-        className="sr-only z-[60] rounded-lg bg-brand px-4 py-3 text-sm font-semibold text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
-      >
-        Skip to main content
-      </a>
-      <ScrollManager />
-      <TopBar />
-      <Header categories={categories} />
-      <main id="main" className="flex-1">
-        <Outlet context={{ categories: categoriesState, stores: storesState }} />
-      </main>
+    <PickupStoreProvider stores={stores}>
+      <div className="flex min-h-screen flex-col">
+        <a
+          href="#main"
+          className="sr-only z-[60] rounded-lg bg-brand px-4 py-3 text-sm font-semibold text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+        >
+          Skip to main content
+        </a>
+        <ScrollManager />
+        <TopBar />
+        <Header categories={categories} />
+        <main id="main" className="flex-1">
+          <Outlet context={{ categories: categoriesState, stores: storesState }} />
+        </main>
         <Footer categories={categories} stores={stores} />
-      <CartDrawer />
+        <CartDrawer />
         <StoreChat categories={categories} />
-    </div>
+        <StorePickerDialog />
+      </div>
+    </PickupStoreProvider>
   );
 }

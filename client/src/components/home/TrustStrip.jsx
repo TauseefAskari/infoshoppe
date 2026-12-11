@@ -4,7 +4,7 @@ const points = [
   { icon: Banknote, title: 'Cash on delivery', text: 'Pay when your order arrives.' },
   { icon: ShieldCheck, title: 'Secure online payment', text: 'Pay online through Razorpay.' },
   { icon: PackageSearch, title: 'Track your order', text: 'See each status from placed to delivered.' },
-  { icon: Store, title: 'Visit a store', text: 'Choose a store or delivery where supported.' },
+  { icon: Store, title: 'Free store pickup', text: 'Order online, collect from the store you choose.' },
 ];
 
 export default function TrustStrip() {

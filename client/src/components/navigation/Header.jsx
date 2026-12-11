@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Menu as MenuIcon, ShoppingCart, User, X } from 'lucide-react';
+import { MapPin, Menu as MenuIcon, ShoppingCart, User, X } from 'lucide-react';
 import logo from '../../assets/logo.png';
 import { useCart } from '../../hooks/useCart';
 import { useAuth } from '../../hooks/useAuth';
+import { usePickupStore } from '../../hooks/usePickupStore';
 import SearchBar from './SearchBar';
 import CategoryNav from './CategoryNav';
 
 export default function Header({ categories }) {
   const { itemCount, openCart } = useCart();
   const { isAuthenticated, user } = useAuth();
+  const { selectedStore, openPicker } = usePickupStore();
   const accountLabel = isAuthenticated ? user?.name?.trim() || 'My account' : 'Sign in';
   const [pop, setPop] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -64,6 +66,15 @@ export default function Header({ categories }) {
         </div>
 
         <div className="order-2 ml-auto flex items-center gap-1 lg:order-3 lg:ml-0">
+          <button
+            type="button"
+            onClick={openPicker}
+            aria-label={selectedStore ? `Pickup store: ${selectedStore.name}. Change store` : 'Choose pickup store'}
+            className="flex min-h-[44px] items-center gap-2 rounded-lg px-3 text-sm font-medium text-ink hover:text-brand"
+          >
+            <MapPin size={22} aria-hidden="true" />
+            <span className="hidden max-w-40 truncate md:inline">{selectedStore ? selectedStore.name : 'Pickup store'}</span>
+          </button>
           <Link
             to={isAuthenticated ? (user?.role === 'admin' ? '/admin' : '/account/profile') : '/login'}
             title={accountLabel}

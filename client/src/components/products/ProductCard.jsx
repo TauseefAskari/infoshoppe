@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, ShoppingCart } from 'lucide-react';
+import { Check, ShoppingCart, Store } from 'lucide-react';
 import { useCart } from '../../hooks/useCart';
+import { usePickupStore } from '../../hooks/usePickupStore';
 import { discountPercent, effectivePricePaise, formatINR } from '../../utils/money';
 import SmartImage from '../common/SmartImage';
 
@@ -32,6 +33,7 @@ function StockStatus({ available, threshold }) {
 
 export default function ProductCard({ product }) {
   const { items, addItem } = useCart();
+  const { selectedStore } = usePickupStore();
   const [justAdded, setJustAdded] = useState(false);
   const timer = useRef(null);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -100,6 +102,12 @@ export default function ProductCard({ product }) {
           )}
           <div className="mt-1.5 mb-3">
             <StockStatus available={product.availableStock} threshold={product.lowStockThreshold} />
+            {!soldOut && (
+              <p className="mt-1 flex items-center gap-1.5 text-xs text-ink/70">
+                <Store size={13} aria-hidden="true" />
+                {selectedStore ? `Free pickup at ${selectedStore.name}` : 'Free store pickup available'}
+              </p>
+            )}
           </div>
           <button
             type="button"

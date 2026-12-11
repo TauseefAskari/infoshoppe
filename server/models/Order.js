@@ -19,6 +19,11 @@ const orderSchema = new mongoose.Schema({
     city: String, state: String, postalCode: String, country: { type: String, default: 'India' },
   },
   deliveryMethod: { type: String, enum: ['delivery', 'pickup'], default: 'delivery' },
+  pickupStore: { type: mongoose.Schema.Types.ObjectId, ref: 'Store', index: true },
+  pickupStoreSnapshot: {
+    name: String, code: String, line1: String, city: String,
+    state: String, postalCode: String, contactNumber: String,
+  },
   subtotalPaise: { type: Number, required: true, min: 0, validate: Number.isInteger },
   discountPaise: { type: Number, required: true, default: 0, min: 0, validate: Number.isInteger },
   offerSnapshot: {

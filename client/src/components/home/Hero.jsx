@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { site } from '../../data/site';
 import { stockImage } from '../../data/images';
 import SmartImage from '../common/SmartImage';
 
-const ROTATION_INTERVAL = 2500;
+const ROTATION_INTERVAL = 6500;
 
 const slides = [
   {
@@ -58,8 +58,10 @@ export default function Hero() {
   const [isInView, setIsInView] = useState(true);
   const [isDocumentVisible, setIsDocumentVisible] = useState(true);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const [isManuallyPaused, setIsManuallyPaused] = useState(false);
   const activeSlide = slides[activeIndex];
   const isRotationPaused =
+    isManuallyPaused ||
     isPointerOver ||
     !isInView ||
     !isDocumentVisible ||
@@ -170,6 +172,14 @@ export default function Hero() {
                 </button>
               ))}
             </div>
+            <button
+              type="button"
+              onClick={() => setIsManuallyPaused((paused) => !paused)}
+              className="flex h-11 w-11 items-center justify-center rounded-md border border-white/25 text-white transition-colors hover:border-white hover:bg-white/10"
+              aria-label={isManuallyPaused ? 'Play slideshow' : 'Pause slideshow'}
+            >
+              {isManuallyPaused ? <Play size={18} aria-hidden="true" /> : <Pause size={18} aria-hidden="true" />}
+            </button>
             <button type="button" onClick={() => showSlide(activeIndex - 1)} className="flex h-11 w-11 items-center justify-center rounded-md border border-white/25 text-white transition-colors hover:border-white hover:bg-white/10" aria-label="Previous slide" aria-controls="homepage-hero-slide">
               <ChevronLeft size={20} aria-hidden="true" />
             </button>

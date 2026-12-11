@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { ExternalLink, Mail, MapPin, Navigation, Phone } from 'lucide-react';
 import { site } from '../../data/site';
+import { usePickupStore } from '../../hooks/usePickupStore';
 import { stockImage } from '../../data/images';
 import { chunkOfferCards } from './offerCardPages';
 import SectionError from '../common/SectionError';
@@ -24,6 +25,7 @@ function getStoreAddress(store) {
 }
 
 export default function StoresSection({ status, stores, onRetry }) {
+  const { selectedStore, selectStore } = usePickupStore();
   const [activePage, setActivePage] = useState(0);
   const touchStartX = useRef(null);
   const pages = chunkOfferCards(stores);
@@ -170,6 +172,14 @@ export default function StoresSection({ status, stores, onRetry }) {
                                 )}
 
                                 <div className="mt-auto flex flex-wrap gap-2 border-t border-ink/10 pt-4">
+                                  <button
+                                    type="button"
+                                    onClick={() => selectStore(store.id)}
+                                    aria-pressed={selectedStore?.id === store.id}
+                                    className={`inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${selectedStore?.id === store.id ? 'border-brand bg-brand/10 text-brand' : 'border-ink/15 text-ink hover:border-brand hover:text-brand'}`}
+                                  >
+                                    {selectedStore?.id === store.id ? 'Your pickup store' : 'Use for pickup'}
+                                  </button>
                                   <a
                                     href={directionsUrl}
                                     target="_blank"

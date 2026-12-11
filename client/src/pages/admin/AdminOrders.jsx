@@ -132,10 +132,20 @@ export default function AdminOrders() {
                   <span className="rounded-full bg-surface px-3 py-1.5 font-semibold capitalize text-ink">{detailState.data.fulfilmentStatus}</span>
                   <span className="rounded-full bg-surface px-3 py-1.5 font-semibold capitalize text-ink/70">Payment: {detailState.data.paymentStatus}</span>
                 </div>
+                {detailState.data.deliveryMethod === 'pickup' && (
+                  <p className="mt-4 rounded-lg bg-brand/10 px-3 py-2 text-sm font-semibold text-brand-deep">
+                    Store pickup: {detailState.data.pickupStoreSnapshot?.name ?? 'store not recorded'}
+                    {detailState.data.pickupStoreSnapshot?.code ? ` (${detailState.data.pickupStoreSnapshot.code})` : ''}
+                  </p>
+                )}
                 <address className="mt-4 text-sm not-italic leading-6 text-ink/70">
                   {detailState.data.shippingAddress?.name}<br />
-                  {detailState.data.shippingAddress?.line1}{detailState.data.shippingAddress?.line2 ? `, ${detailState.data.shippingAddress.line2}` : ''}<br />
-                  {[detailState.data.shippingAddress?.city, detailState.data.shippingAddress?.state, detailState.data.shippingAddress?.postalCode].filter(Boolean).join(', ')}<br />
+                  {detailState.data.deliveryMethod !== 'pickup' && (
+                    <>
+                      {detailState.data.shippingAddress?.line1}{detailState.data.shippingAddress?.line2 ? `, ${detailState.data.shippingAddress.line2}` : ''}<br />
+                      {[detailState.data.shippingAddress?.city, detailState.data.shippingAddress?.state, detailState.data.shippingAddress?.postalCode].filter(Boolean).join(', ')}<br />
+                    </>
+                  )}
                   {detailState.data.shippingAddress?.phone}
                 </address>
               </div>
