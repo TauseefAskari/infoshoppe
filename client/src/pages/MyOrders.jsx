@@ -6,6 +6,7 @@ import { useAsync } from '../hooks/useAsync';
 import { useAuth } from '../hooks/useAuth';
 import { getMyOrders } from '../services/orderService';
 import { formatINR } from '../utils/money';
+import { fulfilmentLabel } from '../utils/orderStatus';
 
 function formatDate(value) {
   const date = new Date(value);
@@ -87,7 +88,7 @@ export default function MyOrders() {
                 ))}
               </ul>
               <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
-                <span className="rounded-full bg-surface px-3 py-1.5 font-semibold capitalize text-ink">{String(order.fulfilmentStatus ?? '').replaceAll('-', ' ')}</span>
+                <span className="rounded-full bg-surface px-3 py-1.5 font-semibold text-ink">{fulfilmentLabel(order.fulfilmentStatus, order.deliveryMethod)}</span>
                 <span className="rounded-full bg-surface px-3 py-1.5 font-semibold capitalize text-ink/70">Payment: {String(order.paymentStatus ?? '').replaceAll('-', ' ')}</span>
                 <span className="rounded-full bg-surface px-3 py-1.5 font-medium capitalize text-ink/65">{String(order.paymentMethod ?? '').toLowerCase()}</span>
               </div>

@@ -178,6 +178,10 @@ export function listAdminOrders(query) {
   if (query.status) filter.fulfilmentStatus = query.status;
   if (query.paymentStatus) filter.paymentStatus = query.paymentStatus;
   if (query.paymentMethod) filter.paymentMethod = query.paymentMethod;
+  if (['delivery', 'pickup'].includes(query.deliveryMethod)) filter.deliveryMethod = query.deliveryMethod;
+  if (typeof query.pickupStore === 'string' && /^[0-9a-fA-F]{24}$/.test(query.pickupStore)) {
+    filter.pickupStore = query.pickupStore;
+  }
   if (query.search) {
     const safeSearch = String(query.search).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     filter.orderNumber = { $regex: safeSearch, $options: 'i' };
@@ -197,11 +201,13 @@ export async function updateOrderStatus(orderId, input, adminId) {
     if (!order) throw new HttpError(404, 'Order not found.');
     const previousStatus = order.fulfilmentStatus;
     const previousPaymentStatus = order.paymentStatus;
+    // Store-pickup orders are collected, not shipped: ready -> delivered (collected).
+    const isPickup = order.deliveryMethod === 'pickup';
     const transitions = {
       placed: ['confirmed', 'cancelled'],
       confirmed: ['processing', 'cancelled'],
       processing: ['ready', 'cancelled'],
-      ready: ['shipped', 'cancelled'],
+      ready: isPickup ? ['delivered', 'cancelled'] : ['shipped', 'cancelled'],
       shipped: ['delivered'],
       delivered: [],
       cancelled: [],
